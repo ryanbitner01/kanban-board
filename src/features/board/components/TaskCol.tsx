@@ -1,5 +1,5 @@
-import { useFilterCards } from "../hooks/useFilterCards";
 import type { CardData } from "../types/board.types";
+import { AddCard } from "./AddCard";
 import { Card } from "./Card";
 
 interface TaskColProps {
@@ -9,7 +9,9 @@ interface TaskColProps {
 }
 
 export function TaskCol({ title, cards, boardID }: TaskColProps) {
-	const filteredCards = useFilterCards(cards, boardID);
+	const filteredCards = cards.filter((card) => card.boardId === boardID);
+
+	const handleOnSave = (title: string) => {};
 
 	return (
 		<div className="flex flex-col item-center gap-1 bg-sky-200 h-full min-w-3xs rounded-lg grow-0">
@@ -19,10 +21,11 @@ export function TaskCol({ title, cards, boardID }: TaskColProps) {
 					{filteredCards.length > 0 ? filteredCards.length : ""}
 				</div>
 			</header>
-			<ul className="flex flex-col gap-2 px-2 pb-2">
+			<ul className="flex flex-col gap-2 px-2 pb-2 ">
 				{filteredCards.map((card) => {
 					return <Card key={card.id} title={card.title}></Card>;
 				})}
+				<AddCard onSave={handleOnSave}></AddCard>
 			</ul>
 		</div>
 	);

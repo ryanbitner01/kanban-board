@@ -17,9 +17,8 @@ describe("Add Card", () => {
 
 	it("should render 'Add Card' button", async () => {
 		render(<AddCard onSave={vi.fn()} />);
-		const button = await screen.findByRole("button");
+		const button = await screen.findByText("Add Card");
 		expect(button).toBeInTheDocument();
-		expect(button.textContent).toEqual("Add Card");
 	});
 
 	it("should text field be rendered button should be not rendered", async () => {
@@ -32,10 +31,9 @@ describe("Add Card", () => {
 	it("should text field be shown save button will be rendered and disabled ", async () => {
 		await renderAndOpenAddCard();
 
-		const saveButton = screen.getByTestId("save-card-btn");
+		const saveButton = screen.getByText("Save card");
 		expect(saveButton).toBeInTheDocument();
 		expect(saveButton).toBeDisabled();
-		expect(saveButton.textContent).toEqual("Save card");
 	});
 
 	//should text not be empty for save button to be enabled
@@ -66,5 +64,61 @@ describe("Add Card", () => {
 		expect(screen.getByTestId("add-card-btn")).toBeInTheDocument();
 		expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
 		expect(screen.queryByTestId("save-card-btn")).not.toBeInTheDocument();
+	});
+
+	it("submits on Enter and calls onSave", async () => {
+		const testTitle = "Create navigation";
+		const handleSaveCard = vi.fn();
+		render(<AddCard onSave={handleSaveCard} />);
+		fireEvent.click(screen.getByTestId("add-card-btn"));
+		const textBox = screen.getByRole("textbox");
+		const form = screen.getByTestId("add-card-form");
+		fireEvent.change(textBox, { target: { value: testTitle } });
+		fireEvent.submit(form);
+		await waitFor(() => {
+			expect(handleSaveCard).toHaveBeenCalledWith(testTitle);
+		});
+		expect(screen.getByTestId("add-card-btn")).toBeInTheDocument();
+		expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
+		expect(screen.queryByTestId("save-card-btn")).not.toBeInTheDocument();
+		fireEvent.click(screen.getByTestId("add-card-btn"));
+
+		const reopenedTextBox = screen.getByRole("textbox");
+		expect(reopenedTextBox).toHaveValue("");
+	});
+
+	it("should close be pressed go back to add card button", async () => {
+		renderAndOpenAddCard();
+		const closeButton = screen.getByTestId("close-btn");
+		expect(closeButton).toBeInTheDocument();
+		fireEvent.click(closeButton);
+		await waitFor(async () => {
+			expect(
+				screen.getByRole("button", { name: /add card/i }),
+			).toBeInTheDocument();
+		});
+		fireEvent.click(screen.getByTestId("add-card-btn"));
+
+		const reopenedTextBox = screen.getByRole("textbox");
+		expect(reopenedTextBox).toHaveValue("");
+	});
+
+	it("adjusts the textarea height when the description changes", () => {
+		render(<AddCard onSave={vi.fn()} />);
+
+		fireEvent.click(screen.getByTestId("add-card-btn"));
+
+		const textarea = screen.getByRole("textbox") as HTMLTextAreaElement;
+
+		Object.defineProperty(textarea, "scrollHeight", {
+			configurable: true,
+			value: 120,
+		});
+
+		fireEvent.change(textarea, {
+			target: { value: "A very long description" },
+		});
+
+		expect(textarea.style.height).toBe("120px");
 	});
 });

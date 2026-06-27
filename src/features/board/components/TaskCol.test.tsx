@@ -2,13 +2,6 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { TaskCol } from "./TaskCol";
 import type { CardData } from "../types/board.types";
 import { vi } from "vitest";
-import { useFilterCards } from "../hooks/useFilterCards";
-
-vi.mock("../hooks/useFilterCards.ts", () => ({
-	useFilterCards: vi.fn(() => {
-		return [];
-	}),
-}));
 
 describe("TaskCol", () => {
 	beforeEach(() => {
@@ -30,11 +23,8 @@ describe("TaskCol", () => {
 			},
 		];
 
-		(useFilterCards as any).mockReturnValue(cards);
-
 		render(<TaskCol boardID="1" cards={cards} title="Board 1"></TaskCol>);
 
-		expect(useFilterCards).toHaveBeenCalled();
 		expect(screen.getByText("Test Board 1")).toBeInTheDocument();
 	});
 
@@ -52,8 +42,6 @@ describe("TaskCol", () => {
 			},
 		];
 
-		(useFilterCards as any).mockReturnValue(cards);
-
 		render(<TaskCol boardID="1" cards={cards} title="Board 1"></TaskCol>);
 		const count = screen.getByTestId("card-count");
 		await waitFor(() => {
@@ -64,12 +52,16 @@ describe("TaskCol", () => {
 	it("should render '-' if count is 0", async () => {
 		const cards: CardData[] = [];
 
-		(useFilterCards as any).mockReturnValue(cards);
-
 		render(<TaskCol boardID="1" cards={cards} title="Board 1"></TaskCol>);
 		const count = screen.getByTestId("card-count");
 		await waitFor(() => {
 			expect(count.textContent).toEqual("");
 		});
+	});
+
+	it("should render AddCardButton", () => {
+		render(<TaskCol boardID="1" cards={[]} title="Board 1"></TaskCol>);
+		const addCardButton = screen.getByTestId("add-card-btn");
+		expect(addCardButton).toBeInTheDocument();
 	});
 });
