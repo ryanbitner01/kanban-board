@@ -9,5 +9,10 @@ export function useCards() {
 		cardService.getCards().then((cards) => setCards(cards));
 	}, []);
 
-	return cards;
+	const saveCard = async (title: string, boardID: string) => {
+		const newCard = await cardService.saveCard(title, boardID);
+		setCards((prev) => [...prev, newCard]);
+	};
+
+	return { cards, saveCard };
 }

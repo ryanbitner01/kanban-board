@@ -88,19 +88,19 @@ describe("Add Card", () => {
 	});
 
 	it("should close be pressed go back to add card button", async () => {
-		renderAndOpenAddCard();
-		const closeButton = screen.getByTestId("close-btn");
-		expect(closeButton).toBeInTheDocument();
-		fireEvent.click(closeButton);
-		await waitFor(async () => {
-			expect(
-				screen.getByRole("button", { name: /add card/i }),
-			).toBeInTheDocument();
-		});
-		fireEvent.click(screen.getByTestId("add-card-btn"));
+		await renderAndOpenAddCard();
 
-		const reopenedTextBox = screen.getByRole("textbox");
-		expect(reopenedTextBox).toHaveValue("");
+		const textBox = screen.getByRole("textbox");
+		fireEvent.change(textBox, { target: { value: "Temp value" } });
+
+		const closeButton = screen.getByTestId("close-btn");
+		fireEvent.click(closeButton);
+
+		expect(screen.queryByTestId("add-card-form")).not.toBeInTheDocument();
+		expect(screen.getByTestId("add-card-btn")).toBeInTheDocument();
+
+		fireEvent.click(screen.getByTestId("add-card-btn"));
+		expect(screen.getByRole("textbox")).toHaveValue("");
 	});
 
 	it("adjusts the textarea height when the description changes", () => {
@@ -120,5 +120,23 @@ describe("Add Card", () => {
 		});
 
 		expect(textarea.style.height).toBe("120px");
+	});
+
+	it("should not call onSave if description is only whitespace", async () => {
+		const handleSaveCard = vi.fn();
+
+		render(<AddCard onSave={handleSaveCard} />);
+		fireEvent.click(screen.getByTestId("add-card-btn"));
+
+		const textarea = screen.getByRole("textbox");
+		fireEvent.change(textarea, { target: { value: "   " } });
+
+		const saveButton = screen.getByTestId("save-card-btn");
+		expect(saveButton).toBeDisabled();
+
+		// If the button is somehow bypassed, onSave should not be called
+		fireEvent.submit(screen.getByTestId("add-card-form"));
+
+		expect(handleSaveCard).not.toHaveBeenCalled();
 	});
 });

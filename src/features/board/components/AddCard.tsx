@@ -23,7 +23,6 @@ export function AddCard({ onSave }: AddCardProps) {
 		if (description.trim() !== "") {
 			setDescription("");
 			onSave(description);
-			setShouldShowTextField(false);
 		}
 	};
 
@@ -34,7 +33,10 @@ export function AddCard({ onSave }: AddCardProps) {
 
 	if (shouldShowTextField) {
 		return (
-			<form data-testid="add-card-form" onSubmit={handleSubmit}>
+			<form
+				className="pt-2"
+				data-testid="add-card-form"
+				onSubmit={handleSubmit}>
 				<textarea
 					ref={textareaRef}
 					rows={1}
@@ -65,7 +67,7 @@ export function AddCard({ onSave }: AddCardProps) {
 			<>
 				<button
 					data-testid="add-card-btn"
-					className="hover:bg-sky-300 rounded-sm p-2 hover:opacity-75 flex justify-start items-center gap-1"
+					className="hover:bg-sky-300 rounded-sm p-2 hover:opacity-75 flex justify-start items-center gap-1 transition-transform"
 					onClick={() => setShouldShowTextField(true)}>
 					<FontAwesomeIcon className="text-sm" icon={faPlus} />{" "}
 					<div>Add Card</div>

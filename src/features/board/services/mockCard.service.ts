@@ -30,4 +30,15 @@ export const mockCardService: CardService = {
 	async getCards(): Promise<CardData[]> {
 		return [...cards];
 	},
+	async saveCard(title: string, boardID: string): Promise<CardData> {
+		const newCard: CardData = {
+			boardId: boardID,
+			id: crypto.randomUUID(),
+			title: title,
+		};
+
+		cards = [newCard, ...cards];
+
+		return newCard;
+	},
 };

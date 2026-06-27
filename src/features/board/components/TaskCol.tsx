@@ -6,15 +6,18 @@ interface TaskColProps {
 	title: string;
 	cards: CardData[];
 	boardID: string;
+	onSave: (title: string, boardID: string) => void;
 }
 
-export function TaskCol({ title, cards, boardID }: TaskColProps) {
+export function TaskCol({ title, cards, boardID, onSave }: TaskColProps) {
 	const filteredCards = cards.filter((card) => card.boardId === boardID);
 
-	const handleOnSave = (title: string) => {};
+	const handleOnSave = (title: string) => {
+		onSave(title, boardID);
+	};
 
 	return (
-		<div className="flex flex-col item-center gap-1 bg-sky-200 h-full min-w-3xs rounded-lg grow-0">
+		<div className="flex flex-col item-center gap-1 bg-sky-200 min-w-3xs rounded-lg grow-0">
 			<header className=" text-2xl p-2 flex justify-between items-center ">
 				<div className="p-2">{title}</div>
 				<div className="text-1x" data-testid="card-count">
